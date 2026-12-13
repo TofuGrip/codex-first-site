@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>槐树下旧书市集 · 教学样例</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#372720;background:#fcf5e7;font:17px/1.7 system-ui,"PingFang SC",sans-serif}header{position:sticky;top:0;background:#7a3021;color:#fff;padding:7px;text-align:center;font-size:14px}main{width:min(92%,740px);margin:40px auto}h1,h2,h3{font-family:Georgia,"Songti SC",serif;line-height:1.25}h1{font-size:clamp(30px,6.6vw,56px);margin:10px 0}h2{font-size:25px;margin:10px 0 15px}h3{font-size:20px;margin:6px 0}form{background:#fffdf7;border:1px solid #c8bca2;padding:clamp(14px,3vw,32px);margin:22px 0 40px;border-radius:7px;box-shadow:5px 6px #e6d6bd}.pair{display:flex;gap:12px;flex-wrap:wrap}label{flex:1 1 125px}select,button{font:inherit;width:100%;padding:11px;border:1px solid #805f4b;border-radius:5px;color:inherit;background:white;cursor:pointer}button{background:#7a3021;color:white;font-weight:700;margin-bottom:8px}small{display:block;margin:10px 0;color:#73503c}article,footer{border-top:1px dashed #987d60;padding:14px 0}section{scroll-margin-top:60px}a,b{color:#842e19}aside{font-weight:bold;color:#7a3021;font-size:14px;letter-spacing:.12em}p{margin:.5em 0}
+</style>
+<header>教学样例，非真实活动</header>
+<main><aside>槐树下旧书市集　/　纸船书店</aside>
+<h1>周六来逛旧书市集</h1>
+<p>2027 年 1 月 16 日 · 纸船书店二楼，楼梯口左转。</p>
+<p>三场均不用预约，先到先坐，满座可逛摊。</p>
+<form><h2>几点来，几点走？</h2><div class="pair">
+<label>最早能坐下<select id="start"></select></label>
+<label>最晚要起身<select id="end"></select></label></div>
+<small>找不到准确时间？到得晚往后选，走得早往前选。请自己留好路上的时间。</small>
+<button>看看能赶上哪场</button>
+<small>只看时间，不留座位。这里列出能从头待到尾的场次。</small>
+<div id="results" aria-live="polite"></div></form>
+<section id="all"><h2>当天全部活动</h2><div id="schedule"></div></section>
+<footer>纸船书店二楼，楼梯口左转。现场先到先坐，整个下午都能逛旧书摊。</footer>
+</main>
+<script>
+const events=[
+ ['13:30','14:10','补好一本散页的书','可以旁听，不用带书。'],
+ ['14:30','15:30','一张纸做一本小册子','现场有纸笔。'],
+ ['15:45','16:15','旧书里的陌生人','可带一本旧书分享，也可以只听。']
+];
+function match(start,end){return events.filter(([a,b])=>start<=a&&end>=b)}
+const times=Array.from({length:15},(_,i)=>13+Math.floor(i/4)+':'+String(i%4*15).padStart(2,'0')).concat('14:10').sort();
+const $=s=>document.querySelector(s),a=$('#start'),b=$('#end'),out=$('#results');
+function entries(arr){return arr.map(([s,e,t,m])=>'<article><b>'+s+' – '+e+'</b><h3>'+t+'</h3>'+m+'</article>').join('')}
+for(const el of [a,b]){
+ times.forEach(t=>el.add(new Option(t,t)));
+ el.addEventListener('change',()=>out.textContent='时间已改，请重新点上面的按钮。')
+}
+a.value='14:00';b.value='15:30';
+function render(){
+ if(b.value<=a.value){out.textContent='请把坐下时间提前，或把起身时间推后。起身时间要晚于坐下时间。';return}
+ out.innerHTML=entries(match(a.value,b.value))||'这段时间赶不上一整场。旧书摊可以慢慢逛。<br><a href="#all">看看当天全部活动 ↓</a>'
+}
+$('form').onsubmit=e=>{e.preventDefault();render()};
+$('#schedule').innerHTML=entries(events);render();
+</script></html>
